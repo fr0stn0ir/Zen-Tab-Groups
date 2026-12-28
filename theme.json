@@ -1,0 +1,24 @@
+{
+  "id": "zen-tab-groups",
+  "name": "Zen Tab Groups",
+  "version": "1.0.0",
+  "author": "Local adaptation inspired by YashjitPal / Arc 2.0",
+  "description": "Arc-style headers for native tab groups. Disable competing group styles. Restart after changes to scripts.",
+  "fork": [
+    "zen"
+  ],
+  "tags": [
+    "chrome"
+  ],
+  "style": {
+    "chrome": "userChrome.css"
+  },
+  "preferences": "preferences.json",
+  "scripts": {
+    "groups.uc.js": {
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  }
+}

@@ -1,0 +1,75 @@
+/* Zen Tab Groups | standalone restyling based on Arc 2.0 v3.4
+   https://github.com/YashjitPal/Arc-2.0/blob/main/modules/chrome/tab-folders.css
+   Original folder line drawings. No global palette, Zen folder or split-view overrides. */
+#tabbrowser-tabs tab-group:not([split-view-group],[zen-essential="true"],[hidden]) {
+  --ag-radius:var(--arc-border-radius,12px);
+  --ag-color:var(--tab-group-color-invert,var(--tab-group-color,AccentColor));
+  --ag-text:var(--sidebar-text-color,var(--toolbar-color,CanvasText));
+  --ag-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M2 18V6Q2 4 4 4H9L12 7H18Q20 7 20 9V10M2 18L5 10H22L19 20H4Q2 20 2 18Z'/%3E%3C/svg%3E");
+  display:flex !important;flex-direction:column !important;
+  border-radius:var(--ag-radius) !important;margin:2px !important;
+  overflow:hidden !important;
+  &[collapsed] {
+    --ag-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M2 18V6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18ZM2 10H9L12 7'/%3E%3C/svg%3E");
+    & > .tab-group-container, & > tab { max-height:0 !important;min-height:0 !important;overflow:hidden !important;margin-block:0 !important;padding-block:0 !important; }
+  }
+  &:not([collapsed]) {max-height:500px !important;overflow-y:auto !important;scrollbar-width:none !important}
+  & > .tab-group-label-container {
+    flex:0 0 36px !important;height:36px !important;min-height:36px !important;
+    position:sticky !important;top:0 !important;z-index:20 !important;
+    margin:0 !important;padding:0 !important;border-radius:var(--ag-radius) !important;
+    background:light-dark(#0000000d,#ffffff0d) !important;
+    transition:background-color .18s ease;
+    &::before,&::after {display:none !important}
+    & .tab-group-label-hover-highlight,& .tab-group-label {
+      box-sizing:border-box !important;width:100% !important;height:36px !important;
+      margin:0 !important;padding:0 !important;border:none !important;box-shadow:none !important;
+      outline:none !important;background:transparent !important;min-width:0 !important;
+    }
+    & .tab-group-label {
+      display:block !important;position:relative !important;
+      padding-inline:34.5px 8px !important;font:inherit !important;font-weight:400 !important;
+      line-height:36px !important;color:var(--ag-text) !important;text-align:start !important;
+      white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;
+      border-radius:var(--ag-radius) !important;
+      &:focus-visible {outline:2px solid var(--ag-color) !important;outline-offset:-2px !important}
+      &::before {content:"" !important;position:absolute !important;inset:8px auto auto 6px !important;
+        width:20px !important;height:20px !important;pointer-events:none;
+        background:var(--ag-color) !important;mask:var(--ag-icon) center / contain no-repeat !important}
+      &:dir(rtl)::before {right:6px !important;left:auto !important}
+    }
+    &:hover {background:light-dark(#ffffff73,#ffffff40) !important}
+    &:has(> .ag-close) .tab-group-label {padding-inline-end:32px !important}
+    & > .ag-close {
+      position:absolute !important;inset-inline-end:6px;top:6px;width:24px;height:24px;min-width:0;
+      z-index:2;display:grid;place-items:center;border:0;border-radius:7px;
+      padding:0;margin:0;opacity:0;background:transparent;color:var(--ag-text);
+      font:18px/1 system-ui;cursor:pointer;pointer-events:none;
+      &:hover {background:color-mix(in srgb,currentColor 14%,transparent)}
+    }
+    &:is(:hover,:focus-within) > .ag-close {opacity:1;pointer-events:auto}
+  }
+  &:not([collapsed]) > .tab-group-label-container {
+    background:light-dark(rgb(250 250 250 / .80),rgb(22 22 24 / .80)) !important;
+    backdrop-filter:blur(12px) saturate(180%) !important;
+    &:hover {background:light-dark(#ffffffeb,#2c2c30eb) !important}
+    &::after {content:"";display:block !important;position:absolute !important;inset:100% 0 auto !important;
+      height:16px;pointer-events:none;background:light-dark(#fafafab3,#161618b3);
+      backdrop-filter:blur(8px);mask-image:linear-gradient(black,transparent)}
+  }
+  & > tab:not([zen-glance-tab]), & > .tab-group-container > tab:not([zen-glance-tab]) {
+    margin-inline-start:18px !important;
+    & .tab-group-line {opacity:0 !important}
+  }
+  @media (-moz-pref("zentabgroups.tint")) {background:color-mix(in srgb,var(--ag-color) 12%,transparent) !important}
+  @media (-moz-pref("zentabgroups.solid")) {
+    --ag-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 18V6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z'/%3E%3C/svg%3E") !important;
+  }
+  @media (-moz-pref("zentabgroups.hide-close")) {& .ag-close {display:none !important}}
+  @media not (-moz-pref("zen.view.sidebar-expanded")) {
+    width:var(--tab-min-width,36px) !important;margin-inline:auto !important;
+    & > .tab-group-label-container .tab-group-label {color:transparent !important;padding:0 !important}
+    & .ag-close {display:none !important}
+    & > tab:not([zen-glance-tab]), & > .tab-group-container > tab:not([zen-glance-tab]) {margin-inline-start:0 !important}
+  }
+}
