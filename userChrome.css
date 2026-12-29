@@ -20,7 +20,7 @@
     margin:0 !important;padding:0 !important;border-radius:var(--ag-radius) !important;
     background:light-dark(#0000000d,#ffffff0d) !important;
     transition:background-color .18s ease;
-    &::before,&::after {display:none !important}
+    &::after {display:none !important}
     & .tab-group-label-hover-highlight,& .tab-group-label {
       box-sizing:border-box !important;width:100% !important;height:36px !important;
       margin:0 !important;padding:0 !important;border:none !important;box-shadow:none !important;
@@ -33,11 +33,27 @@
       white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;
       border-radius:var(--ag-radius) !important;
       &:focus-visible {outline:2px solid var(--ag-color) !important;outline-offset:-2px !important}
-      &::before {content:"" !important;position:absolute !important;inset:8px auto auto 6px !important;
-        width:20px !important;height:20px !important;pointer-events:none;
-        background:var(--ag-color) !important;mask:var(--ag-icon) center / contain no-repeat !important}
-      &:dir(rtl)::before {right:6px !important;left:auto !important}
+      &::before {content:none !important;display:none !important}
     }
+    /* A stable icon slot survives Zen hiding the label during editing. */
+    &::before {
+      content:"" !important;display:block !important;pointer-events:none !important;
+      position:absolute !important;inset:auto !important;inset-inline-start:6px !important;
+      top:50% !important;transform:translateY(-50%) !important;z-index:3 !important;
+      width:20px !important;height:20px !important;
+      margin:0 !important;padding:0 !important;border:0 !important;border-radius:0 !important;
+      background:var(--ag-color) !important;mask:var(--ag-icon) center / contain no-repeat !important;
+    }
+    & .tab-group-label.tab-label-container-editing,
+    &:has(> input) .tab-group-label {display:none !important}
+    & > input {
+      position:absolute !important;inset:4px auto auto auto !important;inset-inline-start:34px !important;
+      width:calc(100% - 44px) !important;min-width:0 !important;height:28px !important;
+      box-sizing:border-box !important;margin:0 !important;padding:0 3px !important;
+      line-height:normal !important;color:var(--ag-text) !important;caret-color:currentColor !important;
+      transform:none !important;translate:none !important;z-index:4 !important;
+    }
+    &:has(> input) > .ag-close {display:none !important}
     &:hover {background:light-dark(#ffffff73,#ffffff40) !important}
     &:has(> .ag-close) .tab-group-label {padding-inline-end:32px !important}
     & > .ag-close {
@@ -53,7 +69,6 @@
     background:light-dark(rgb(250 250 250 / .80),rgb(22 22 24 / .80)) !important;
     backdrop-filter:blur(12px) saturate(180%) !important;
     &:hover {background:light-dark(#ffffffeb,#2c2c30eb) !important}
-    /* Zen gives this header pseudo-element a 2px width. The group body owns the only guide. */
     &::after {content:none !important;display:none !important}
   }
   & > tab:not([zen-glance-tab]), & > .tab-group-container > tab:not([zen-glance-tab]) {
@@ -73,33 +88,14 @@
   }
 }
 
-/* One continuous guide on the group body, independent of row animation. */
-@media (-moz-pref("zentabgroups.vertical-line")) and (-moz-pref("zen.view.sidebar-expanded")) {
-  #tabbrowser-tabs tab-group:not([hidden],[collapsed],[split-view-group],[zen-essential="true"]) {
-    & > .tab-group-container {
-      position: relative !important;
-      margin-inline-start: 0 !important;
-      border-inline-start: none !important;
-      &::before {content:none !important}
-      &::after {
-        content:"" !important;
-        position:absolute !important;
-        inset-block:0 !important;
-        inset-inline:13px auto !important;
-        width:2px !important;
-        pointer-events:none !important;
-        z-index:1;
-        color:light-dark(var(--tab-group-color,var(--ag-color)),var(--ag-color)) !important;
-        background:currentColor !important;
-        transform:none !important;
-        box-shadow:none !important;
-      }
-    }
-    & > .tab-group-container > tab:not([zen-glance-tab]) {
-      &::before {content:none !important;display:none !important}
-      & .tab-group-line {display:none !important}
-    }
+/* Keep native and third-party group guides out of the tab gutter. */
+#tabbrowser-tabs tab-group:not([split-view-group],[zen-essential="true"]) {
+  & > .tab-group-container {
+    border-inline-start:none !important;
+    &::before,&::after {content:none !important;display:none !important}
+    & > tab:not([zen-glance-tab])::before {content:none !important;display:none !important}
   }
+  & .tab-group-line {display:none !important}
 }
 /* Leave skin transforms and the close target alone. */
 @media (-moz-pref("zen.view.sidebar-expanded")) and (prefers-reduced-motion:no-preference) {

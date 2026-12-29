@@ -2,9 +2,9 @@
   "id": "zen-tab-groups",
   "homepage": "https://github.com/fr0stn0ir/Zen-Tab-Groups",
   "name": "Zen Tab Groups",
-  "version": "1.2.3",
+  "version": "1.3.0",
   "author": "Local adaptation inspired by YashjitPal / Arc 2.0",
-  "description": "Arc-style headers for native tab groups. Disable competing group styles. Restart after changes to scripts.",
+  "description": "Right-click a group to rename it or ungroup its tabs. Includes folder icons, drag and drop, and quick close.",
   "fork": [
     "zen"
   ],

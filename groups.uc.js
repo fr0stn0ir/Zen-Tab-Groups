@@ -5,6 +5,110 @@
     if (!root || root.hasAttribute('data-ag-ready')) return;
     root.setAttribute('data-ag-ready','');
     const selector = 'tab-group:not([split-view-group],[zen-essential="true"])';
+    // Only ordinary group headers, never tab rows, split views or pinned folders.
+    const groupFrom = el => {
+      const row=el?.closest?.('.tab-group-label-container');
+      const group=row?.parentElement;
+      if(!group?.matches(selector)||!root.contains(group)||group.isZenFolder||
+         el.closest('input,textarea,button,[contenteditable="true"]')) return null;
+      return group;
+    };
+    function rename(group){
+      const label=group.labelElement || group.querySelector(':scope > .tab-group-label-container .tab-group-label');
+      if(!label||document.getElementById('tab-label-input'))return;
+      if(typeof window.gZenTabRenamer?.start==='function'){
+        label.onRenameFinished ??= name=>{group.label=name||''};
+        window.gZenTabRenamer.start({target:label,explicit:true});
+        if(document.getElementById('tab-label-input')||label.classList.contains('tab-label-container-editing'))return;
+      }
+      // Compact mode and older Zen versions can lack an inline editor.
+      const value=window.prompt('Rename Group',group.label||'');
+      if(value!==null && group.isConnected)group.label=value.trim();
+    }
+    function ungroup(group){
+      const body=group.groupContainer||group.querySelector(':scope > .tab-group-container')||group;
+      const items=Array.from(body.children).filter(n=>n.matches('tab,tab-group,tab-split-view'));
+      if(!items.length)return;
+      const browser=window.gBrowser;
+      // Firefox's native group collection can be empty with Zen's inner wrapper.
+      const nativeItems=Array.from(group.tabsAndSplitViews||[]);
+      const nativeOK=typeof group.ungroupTabs==='function' &&
+        items.every((n,i)=>n===nativeItems[i] && n.localName==='tab') && items.length===nativeItems.length;
+      if(!nativeOK && !items.every(n=>typeof browser?.[n.localName==='tab'?'ungroupTab':'moveTabAfter']==='function')){
+        window.alert('Zen cannot ungroup this selection on this version.');return;
+      }
+      group.collapsed=false;
+      if(nativeOK){group.ungroupTabs();return}
+      // Inserting after the group in reverse preserves the original order.
+      for(const item of items.reverse()){
+        if(item.localName==='tab')browser.ungroupTab(item);
+        else browser.moveTabAfter(item,group);
+      }
+    }
+    let pending=null, timer=0, fallback=null;
+    function clearPending(){pending=null;window.clearTimeout(timer)}
+    function attach(menu,group){
+      clearPending();
+      const added=[];
+      const add=tag=>{
+        const node=document.createXULElement(tag);
+        node.classList.add('ztg-menu-action');
+        added.push(node);return node;
+      };
+      let action=null,hidden=false,queuedAction=false;
+      function runWhenHidden(){
+        if(!action||!hidden||queuedAction)return;
+        queuedAction=true;
+        window.setTimeout(()=>{
+          if(group.isConnected&&group.matches(selector))action(group);
+        },0);
+      }
+      for(const [title,run] of [['Rename Group',rename],['Ungroup Tabs',ungroup]]){
+        const duplicate=Array.from(menu.children).some(n=>!n.hidden&&!n.disabled&&
+          (n.getAttribute('label')||'').replace(/[… .]+$/u,'').toLowerCase()===title.toLowerCase());
+        if(duplicate)continue;
+        const node=add('menuitem');
+        node.setAttribute('label',title);
+        node.addEventListener('command',()=>{action=run;if(!hidden)menu.hidePopup();runWhenHidden()});
+      }
+      if(!added.length)return;
+      if(menu.children.length)add('menuseparator');
+      menu.prepend(...added);
+      function hide(e){
+        if(e.target!==menu)return;
+        menu.removeEventListener('popuphidden',hide);
+        for(const node of added)node.remove();
+        // Native menu focus restoration must finish before opening the editor.
+        hidden=true;
+        runWhenHidden();
+      }
+      menu.addEventListener('popuphidden',hide);
+    }
+    // Keep other native commands when Zen supplies a context menu.
+    window.addEventListener('popupshowing',e=>{
+      const menu=e.target;
+      if(menu.localName!=='menupopup'||menu.parentElement?.localName==='menu'||menu===fallback)return;
+      const group=groupFrom(menu.triggerNode)||pending;
+      if(group&&!menu.querySelector('.ztg-menu-action'))attach(menu,group);
+    },true);
+    window.addEventListener('contextmenu',e=>{
+      clearPending();
+      const group=groupFrom(e.target);
+      if(!group)return;
+      pending=group;
+      const x=e.screenX,y=e.screenY;
+      timer=window.setTimeout(()=>{
+        if(pending!==group||!group.isConnected){clearPending();return}
+        clearPending();
+        if(!fallback){
+          fallback=document.createXULElement('menupopup');
+          fallback.id='ztg-group-context';
+          (document.getElementById('mainPopupSet')||document.documentElement).append(fallback);
+        }
+        attach(fallback,group);
+        fallback.openPopupAtScreen(x,y,true);
+      },120);
+    },true);
     const update = () => {
       for (const group of root.querySelectorAll(selector)) {
         const row = group.querySelector(':scope > .tab-group-label-container');
@@ -13,7 +117,7 @@
         button.className='ag-close';
         button.type='button';
         button.textContent='×';
-        button.title='Close group · Zen Tab Groups 1.2.3';
+        button.title='Close group · Zen Tab Groups 1.3.0';
         button.setAttribute('aria-label','Close tab group');
         for (const type of ['mousedown','pointerdown','dblclick']) button.addEventListener(type,e=>e.stopPropagation());
         button.addEventListener('click', async e=>{
