@@ -13,7 +13,7 @@
         button.className='ag-close';
         button.type='button';
         button.textContent='×';
-        button.title='Close group…';
+        button.title='Close group';
         button.setAttribute('aria-label','Close tab group');
         for (const type of ['mousedown','pointerdown','dblclick']) button.addEventListener(type,e=>e.stopPropagation());
         button.addEventListener('click', async e=>{
@@ -23,9 +23,6 @@
           if (!save && typeof window.gBrowser?.removeTabGroup !== 'function') {
             window.alert('This Zen version does not expose the native close-group action.'); return;
           }
-          const count = group.tabs?.length ?? group.querySelectorAll('tab').length;
-          const name = group.label || 'this group';
-          if (!window.confirm((save?'Save and close':'Close')+' “'+name+'” ('+count+' tabs)?'+(save?'':' This may remove the group permanently.'))) return;
           button.disabled=true;
           try { if(save) await group.saveAndClose(); else await window.gBrowser.removeTabGroup(group); }
           catch(error){window.alert('Zen could not complete that action. Check the group before retrying.'); console.error(error);}

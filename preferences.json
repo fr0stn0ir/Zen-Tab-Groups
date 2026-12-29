@@ -1,6 +1,27 @@
 [
- {"type":"checkbox","label":"Enable native tab groups in Zen (shared browser preference)","property":"browser.tabs.groups.enabled"},
- {"type":"checkbox","label":"Tint each group with its own color","property":"zentabgroups.tint"},
- {"type":"checkbox","label":"Use solid folder icons","property":"zentabgroups.solid"},
- {"type":"checkbox","label":"Hide the optional close button","property":"zentabgroups.hide-close"}
+  {
+    "type": "checkbox",
+    "label": "Enable native tab groups in Zen (shared browser preference)",
+    "property": "browser.tabs.groups.enabled"
+  },
+  {
+    "type": "checkbox",
+    "label": "Tint each group with its own color",
+    "property": "zentabgroups.tint"
+  },
+  {
+    "type": "checkbox",
+    "label": "Show vertical line beside grouped tabs",
+    "property": "zentabgroups.vertical-line"
+  },
+  {
+    "type": "checkbox",
+    "label": "Use solid folder icons",
+    "property": "zentabgroups.solid"
+  },
+  {
+    "type": "checkbox",
+    "label": "Hide the optional close button",
+    "property": "zentabgroups.hide-close"
+  }
 ]

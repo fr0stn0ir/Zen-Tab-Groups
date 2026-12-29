@@ -73,3 +73,27 @@
     & > tab:not([zen-glance-tab]), & > .tab-group-container > tab:not([zen-glance-tab]) {margin-inline-start:0 !important}
   }
 }
+
+/* Draw the guide in the existing indent, without moving the tabs. */
+@media (-moz-pref("zentabgroups.vertical-line")) and (-moz-pref("zen.view.sidebar-expanded")) {
+  #tabbrowser-tabs tab-group:not([split-view-group],[zen-essential="true"],[hidden],[collapsed]) {
+    & > tab:not([zen-glance-tab],[hidden]),
+    & > .tab-group-container > tab:not([zen-glance-tab],[hidden]) {
+      position: relative;
+      overflow: visible clip !important;
+      &::before {
+        content: "" !important;
+        position: absolute !important;
+        inset: 0 auto 0 auto !important;
+        inset-inline-start: -5px !important;
+        width: 2px !important;
+        height: auto !important;
+        background: light-dark(var(--tab-group-color, var(--ag-color)), var(--ag-color)) !important;
+        border-radius: 2px !important;
+        transform: none !important;
+        pointer-events: none !important;
+        z-index: 1;
+      }
+    }
+  }
+}
