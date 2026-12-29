@@ -11,7 +11,7 @@
   },
   {
     "type": "checkbox",
-    "label": "Show separate vertical lines beside grouped tabs",
+    "label": "Show a solid vertical line beside grouped tabs",
     "property": "zentabgroups.vertical-line"
   },
   {

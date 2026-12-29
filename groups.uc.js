@@ -13,7 +13,7 @@
         button.className='ag-close';
         button.type='button';
         button.textContent='×';
-        button.title='Close group · Zen Tab Groups 1.2.1';
+        button.title='Close group · Zen Tab Groups 1.2.2';
         button.setAttribute('aria-label','Close tab group');
         for (const type of ['mousedown','pointerdown','dblclick']) button.addEventListener(type,e=>e.stopPropagation());
         button.addEventListener('click', async e=>{
@@ -31,40 +31,14 @@
         row.append(button);
       }
     };
-    // Use layout coordinates, not animated screen positions. Keep the guide in
-    // the same scroll region as the rows and out of the tab collection.
-    const watched = new Set();
-    const resize = new ResizeObserver(schedule);
-    function draw() {
-      const live = new Set();
-      for (const g of root.querySelectorAll(selector)) {
-        if (g.hasAttribute('collapsed') || g.hidden) continue;
-        const body=g.querySelector(':scope > .tab-group-container');
-        if (!body) continue;
-        live.add(body);
-        const bars=[];
-        for (const tab of body.querySelectorAll(':scope > tab:not([hidden],[closing],[zen-glance-tab])')) {
-          live.add(tab);
-          const height=tab.offsetHeight ?? tab.getBoundingClientRect().height;
-          if(height<=8) continue;
-          const top=tab.offsetParent===body ? tab.offsetTop :
-            tab.getBoundingClientRect().top-body.getBoundingClientRect().top+body.scrollTop;
-          bars.push('linear-gradient(currentColor,currentColor) 0 '+(Math.round(top)+4)+'px / 2px '+(Math.round(height)-8)+'px no-repeat');
-        }
-        const val=bars.join(', ')||'none';
-        if(body.style.getPropertyValue('--ztg-bars')!==val) body.style.setProperty('--ztg-bars',val);
-      }
-      for (const el of watched) if(!live.has(el)){resize.unobserve(el);watched.delete(el)}
-      for (const el of live) if(!watched.has(el)){resize.observe(el);watched.add(el)}
-    }
     let queued=false;
     function schedule(){
       if(queued)return;
-      queued=true;window.requestAnimationFrame(()=>{queued=false;update();draw()});
+      queued=true;window.requestAnimationFrame(()=>{queued=false;update()});
     }
     const observer = new MutationObserver(schedule);
     observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['collapsed','hidden','closing','split-view-group']});
-    update();schedule();
+    update();
 
     // Only take over same-window moves across native group boundaries.
     // Zen keeps control of links, pinned tabs, split views and in-group sorting.
@@ -149,7 +123,7 @@
       if(next===g.scrollTop)return;
       g.scrollTop=next;e.preventDefault();e.stopPropagation();
     },{capture:true,passive:false});
-    window.addEventListener('unload',()=>{observer.disconnect();resize.disconnect()},{once:true});
+    window.addEventListener('unload',()=>{observer.disconnect()},{once:true});
   };
   if (document.readyState==='complete') start(); else window.addEventListener('load',start,{once:true});
 })();
