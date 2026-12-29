@@ -74,26 +74,77 @@
   }
 }
 
-/* Draw the guide in the existing indent, without moving the tabs. */
+/* The marks are painted on the stationary group body, never on a tab.
+   A mark is inset 4px at both ends of its row. */
 @media (-moz-pref("zentabgroups.vertical-line")) and (-moz-pref("zen.view.sidebar-expanded")) {
-  #tabbrowser-tabs tab-group:not([split-view-group],[zen-essential="true"],[hidden],[collapsed]) {
-    & > tab:not([zen-glance-tab],[hidden]),
-    & > .tab-group-container > tab:not([zen-glance-tab],[hidden]) {
-      position: relative;
-      overflow: visible clip !important;
-      &::before {
-        content: "" !important;
-        position: absolute !important;
-        inset: 0 auto 0 auto !important;
-        inset-inline-start: -5px !important;
-        width: 2px !important;
-        height: auto !important;
-        background: light-dark(var(--tab-group-color, var(--ag-color)), var(--ag-color)) !important;
-        border-radius: 2px !important;
-        transform: none !important;
-        pointer-events: none !important;
-        z-index: 1;
+  #tabbrowser-tabs tab-group:not([hidden],[collapsed],[split-view-group],[zen-essential="true"]) {
+    & > .tab-group-container {
+      position: relative !important;
+      margin-inline-start: 0 !important;
+      border-inline-start: none !important;
+      &::before {content:none !important}
+      &::after {
+        content:"" !important;
+        position:absolute !important;
+        inset-block:0 !important;
+        inset-inline:13px auto !important;
+        width:2px !important;
+        pointer-events:none !important;
+        z-index:1;
+        color:light-dark(var(--tab-group-color,var(--ag-color)),var(--ag-color)) !important;
+        background:var(--ztg-bars, repeating-linear-gradient(to bottom, transparent 0 4px, currentColor 4px calc(var(--tab-height-with-margin-padding,40px) - 4px), transparent calc(var(--tab-height-with-margin-padding,40px) - 4px) var(--tab-height-with-margin-padding,40px))) !important;
+        transform:none !important;
+        box-shadow:none !important;
       }
     }
+    & > .tab-group-container > tab:not([zen-glance-tab]) {
+      &::before {content:none !important;display:none !important}
+      & .tab-group-line {display:none !important}
+    }
+  }
+  #tabbrowser-tabs:not([movingtab]) tab-group:not([hidden],[collapsed],[split-view-group],[zen-essential="true"])
+    > .tab-group-container > tab:not([zen-glance-tab],[dragging],[closing]) {
+      &:is(:hover,:focus-within,[selected],[visuallyselected]) {
+        transform:none !important;translate:none !important;scale:none !important;
+      }
+      @media (prefers-reduced-motion:no-preference) {
+        & .tab-label-container {transition:translate 140ms ease-out !important}
+        &:is(:hover,:focus-within,[selected],[visuallyselected]) .tab-label-container {translate:3px 0 !important}
+      }
+    }
+}
+#tabbrowser-tabs tab-group[data-ztg-drop="in"] > .tab-group-label-container {
+  box-shadow:inset 0 0 0 2px var(--ag-color) !important;
+}
+#tabbrowser-tabs tab[data-ztg-drop="before"] {box-shadow:inset 0 2px AccentColor !important}
+#tabbrowser-tabs tab[data-ztg-drop="after"] {box-shadow:inset 0 -2px AccentColor !important}
+#tabbrowser-tabs[data-ztg-drop="out"] {box-shadow:inset 0 -2px AccentColor !important}
+
+/* Zia 2.118.0 draws its own panel, rim and chevron on ordinary groups.
+   Keep the skin on actual Zen folders, split views and the rest of the UI. */
+:root[zen-sidebar-expanded="true"] #tabbrowser-tabs tab-group:not([split-view-group],[zen-essential="true"],[hidden]) {
+  &::before, &::after,
+  & > .tab-group-label-container > label.tab-group-label::after {
+    content:none !important;
+    display:none !important;
+    pointer-events:none !important;
+  }
+  & > .tab-group-label-container > label.tab-group-label {
+    translate:none !important;
+    opacity:1 !important;
+    color:var(--ag-text) !important;
+    font-weight:400 !important;
+  }
+  & > .tab-group-container {
+    margin-inline-start:10px !important;
+    & > tab.tabbrowser-tab:not([zen-glance-tab],[zen-essential]) {
+      margin-inline-start:18px !important;
+    }
+  }
+  @media not (-moz-pref("zentabgroups.tint")) {
+    &, &:hover {background:transparent !important;}
+  }
+  @media (-moz-pref("zentabgroups.tint")) {
+    &, &:hover {background:color-mix(in srgb,var(--ag-color) 12%,transparent) !important;}
   }
 }
