@@ -13,7 +13,7 @@
         button.className='ag-close';
         button.type='button';
         button.textContent='×';
-        button.title='Close group · Zen Tab Groups 1.2.2';
+        button.title='Close group · Zen Tab Groups 1.2.3';
         button.setAttribute('aria-label','Close tab group');
         for (const type of ['mousedown','pointerdown','dblclick']) button.addEventListener(type,e=>e.stopPropagation());
         button.addEventListener('click', async e=>{
